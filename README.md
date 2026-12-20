@@ -64,7 +64,7 @@ Network observations can vary by resolver, region, server, and time. A report is
 
 ## Project status
 
-<badge color="warning">Documentation-first</badge>
+**Status: documentation-first.**
 
 The repository currently contains planning documents and a source placeholder. There is no network probe implementation, package manifest, executable command, or CI workflow yet.
 
