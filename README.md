@@ -1,82 +1,100 @@
 <div align="center">
+  <img src="docs/images/certscope-mark.svg" width="96" height="96" alt="CertScope mark">
 
-# CertScope
+  # CertScope
 
-**Understand what a domain actually exposes over DNS, TLS, and HTTP.**
+  **See what a public domain reveals about its security configuration.**
 
-A focused inspection toolkit for public domain configuration, with timestamped observations and evidence-backed security findings.
+  Inspect DNS, TLS certificates, and HTTP security policies through bounded, evidence-backed checks.
 
-[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![Project status](https://img.shields.io/badge/status-documentation--first-lightgrey)
+  [English](README.md) · Translations planned: Русский · Español · 한국어 · 日本語 · 中文
 
-English · Russian (planned) · Spanish (planned) · Korean (planned) · Japanese (planned) · Chinese (planned)
+  [![Project brief](https://img.shields.io/badge/Explore-Product%20brief-f0b65c?style=for-the-badge&labelColor=131619)](docs/PRODUCT.md)
+  [![MIT License](https://img.shields.io/badge/License-MIT-4e49ff?style=for-the-badge&labelColor=131619)](LICENSE)
+  ![Status](https://img.shields.io/badge/Stage-Design%20phase-687782?style=for-the-badge&labelColor=131619)
 
+  ![DNS inspection](https://img.shields.io/badge/DNS-Inspection-f0b65c)
+  ![TLS inspection](https://img.shields.io/badge/TLS-Certificates-f0b65c)
+  ![HTTP security](https://img.shields.io/badge/HTTP-Security%20headers-f0b65c)
 </div>
 
----
+![CertScope planned workflow](docs/images/certscope-workflow.svg)
 
-## Why CertScope?
+<p align="center"><sub>Product workflow concept — not a screenshot of a running application.</sub></p>
 
-A website can load successfully while its certificate is close to expiry, its trust chain is incomplete, or important HTTP security policies are missing. DNS, TLS, and HTTP observations are often collected by separate tools, making it harder to review a domain's configuration in one place.
+## What you get
 
-CertScope is designed to collect a bounded set of public-domain observations and present them with enough context to explain what was checked and when.
+| DNS | TLS | HTTP |
+| --- | --- | --- |
+| Review selected records and DNS security signals with resolver context. | Inspect the negotiated connection and certificate-chain details. | Check redirect behavior and selected security response headers. |
 
-## What it is designed to inspect
+CertScope is designed to bring a focused set of public-domain observations into one report. Each result should say what was checked, when it was checked, and which conditions can affect the observation.
 
-| Area | Planned observations |
-|---|---|
-| DNS | Selected records, DNSSEC-related signals, and resolver context |
-| TLS | Negotiated protocol and certificate-chain details |
-| Certificates | Subject names, subject alternative names, issuer, and validity period |
-| HTTP | Redirect behavior and selected security response headers |
-| Reporting | Timestamped JSON and human-readable findings |
+- **Certificate details** include subject names, subject alternative names, issuer, and validity period.
+- **DNS observations** cover selected records and DNSSEC-related signals.
+- **HTTP checks** inspect redirects and security headers without attempting exploitation.
+- **Timestamped evidence** helps distinguish a measured result from a general claim about a domain.
+- **Readable and JSON reports** are planned for both manual review and automation.
 
-The tool should distinguish raw observations from assessments. A missing header or a certificate property is evidence; the interpretation and its limitations must be stated separately.
+## How an inspection works
 
-## How an inspection should work
-
-1. **Validate** an explicitly supplied public domain target.
+1. **Validate** the explicitly supplied public domain.
 2. **Resolve** the target and apply the network safety policy.
-3. **Collect** bounded DNS, TLS, and HTTP observations.
-4. **Assess** the observations using documented checks.
-5. **Report** findings with timestamps, network context, and limitations.
+3. **Inspect** DNS data and the TLS certificate chain.
+4. **Request** the HTTP resource and record bounded redirect and header information.
+5. **Report** the observations, assessment, timestamp, and limitations.
 
-## Architecture boundaries
+Each probe should be independently testable. The assessment layer should consume collected evidence rather than perform hidden network requests.
+
+## Quick start
+
+CertScope is in the design phase. The repository does not yet contain network probes, a package manifest, or an inspection command.
+
+To explore the project:
+
+```bash
+git clone https://github.com/denis991/CertScope.git
+cd CertScope
+```
+
+| Command | What it does |
+| --- | --- |
+| `git clone` | Downloads the product and architecture documentation. |
+| `cd CertScope` | Opens the repository locally. |
+
+No target-scanning command is published yet. The first implementation milestone is bounded TLS certificate inspection with explicit public-target and private-network protections.
+
+## Network safety
+
+CertScope is intended for non-intrusive inspection of explicitly supplied public domains. It is not a penetration-testing framework, exploit scanner, or credential-guessing tool.
+
+The implementation must block loopback, private, link-local, and other prohibited address ranges. It must re-check addresses after DNS resolution and redirects, and enforce bounded timeouts, redirect counts, response sizes, and request rates.
+
+DNS and network observations vary by resolver, region, server, and time. A report records what the tool observed in a specific context; it is not a guarantee that a domain is secure.
+
+## Develop
+
+The proposed components keep target policy, individual probes, assessment, and reporting separate:
 
 | Component | Responsibility |
-|---|---|
-| Target policy | Validate and normalize public domain targets |
-| DNS probe | Query selected records and record resolver context |
-| TLS probe | Inspect negotiated protocol and certificate chain |
-| HTTP probe | Record bounded redirects and selected response headers |
-| Assessment engine | Apply explicit checks to collected observations |
-| Evidence model and reporters | Preserve context and produce readable/JSON results |
+| --- | --- |
+| Target policy | Validate and normalize explicitly supplied public domains. |
+| DNS probe | Query selected records and record resolver context. |
+| TLS probe | Inspect negotiated protocol and certificate-chain observations. |
+| HTTP probe | Record bounded redirects and selected response headers. |
+| Assessment engine | Apply documented checks to collected observations. |
+| Evidence model and reporters | Preserve context and produce readable and JSON reports. |
 
-Each probe should be independently testable. The assessment layer should consume collected evidence rather than performing additional network requests.
-
-## Network safety is part of the product
-
-CertScope is intended for non-intrusive inspection of explicitly supplied public domains. It is not a penetration-testing or exploitation tool.
-
-The implementation must block loopback, private, link-local, and other prohibited address ranges. It must re-check addresses after DNS resolution and redirects, and enforce timeouts, redirect limits, response-size limits, and request-rate bounds. These controls are required before the network probes are considered usable.
-
-Network observations can vary by resolver, region, server, and time. A report is a record of what the tool observed in a particular context—not a guarantee that a domain is secure.
-
-## Project status
-
-**Status: documentation-first.**
-
-The repository currently contains planning documents and a source placeholder. There is no network probe implementation, package manifest, executable command, or CI workflow yet.
-
-The first implementation milestone is bounded TLS certificate inspection with explicit public-target and private-network protections. No run commands are published until the implementation and its safety checks exist.
-
-## Repository layout
+Current repository layout:
 
 ```text
 CertScope/
 ├── README.md
 ├── LICENSE
 ├── docs/
+│   ├── images/
+│   │   ├── certscope-mark.svg
+│   │   └── certscope-workflow.svg
 │   ├── README.md
 │   ├── PRODUCT.md
 │   ├── ARCHITECTURE.md
@@ -85,18 +103,22 @@ CertScope/
     └── .gitkeep
 ```
 
-See [the architecture proposal](docs/ARCHITECTURE.md) for the planned probe boundaries and network policy.
+The target safety policy is a prerequisite for network probes, not an optional feature to add later.
+
+## Project boundaries
+
+CertScope provides bounded observations, not a security certification. It will not exploit services, guess credentials, scan arbitrary private networks, or claim that a domain is secure based on a limited set of checks.
 
 ## Documentation
 
-- [Documentation index](docs/README.md)
 - [Product brief and MVP](docs/PRODUCT.md)
 - [Architecture proposal](docs/ARCHITECTURE.md)
-- [Development workflow](docs/DEVELOPMENT.md)
+- [Development guide](docs/DEVELOPMENT.md)
+- [Documentation index](docs/README.md)
 
 ## Contributing
 
-Contributions should preserve bounded, non-intrusive inspection. Include the target conditions, observed network context, and validation performed when reporting probe behavior. Do not submit changes that bypass the target safety policy.
+Contributions should preserve the non-intrusive target policy. When reporting an issue, include the domain conditions, observation time, resolver or network context where relevant, and the validation performed. Do not include private target details or credentials.
 
 ## License
 
