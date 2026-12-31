@@ -1,0 +1,13 @@
+{
+  "name": "@denis991/certscope",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "description": "Bounded public-domain TLS certificate inspection.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check src/target.mjs && node --check src/safety.mjs && node --check src/tls-inspector.mjs && node --check src/cli.mjs"
+  },
+  "license": "MIT"
+}
