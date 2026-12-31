@@ -68,7 +68,9 @@ export async function inspectTls(input, {
     const now = Date.now();
     const validFrom = Date.parse(certificate.valid_from);
     const validTo = Date.parse(certificate.valid_to);
-    const dateStatus = now < validFrom ? "not_yet_valid" : now > validTo ? "expired" : "within_validity_period";
+    const dateStatus = !Number.isFinite(validFrom) || !Number.isFinite(validTo)
+      ? "unknown"
+      : now < validFrom ? "not_yet_valid" : now > validTo ? "expired" : "within_validity_period";
     return {
       format: "certscope-tls-observation",
       version: 1,

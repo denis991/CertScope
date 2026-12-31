@@ -8,7 +8,7 @@ function usage() {
   console.log(`CertScope — bounded public-domain TLS inspection
 
 Usage:
-  certscope inspect <public-domain-or-https-url> [--timeout 5000] [--format json|md] [--out file]
+  certscope inspect <public-domain-or-https-url> [--port 443] [--timeout 5000] [--format json|md] [--out file]
 
 Only the explicitly supplied public DNS name is inspected. Private, loopback,
 link-local, reserved, and special-use DNS results are rejected before connecting.
@@ -18,7 +18,9 @@ link-local, reserved, and special-use DNS results are rejected before connecting
 async function main(args) {
   if (!args.length || args.includes("--help") || args.includes("-h")) return usage();
   if (args[0] !== "inspect" || !args[1]) throw new Error("Use: certscope inspect <public-domain>");
-  const target = parseTarget(args[1]);
+  const portIndex = args.indexOf("--port");
+  const port = portIndex >= 0 ? Number(args[portIndex + 1]) : undefined;
+  const target = parseTarget(args[1], { port });
   const timeoutIndex = args.indexOf("--timeout");
   const timeoutMs = timeoutIndex >= 0 ? Number(args[timeoutIndex + 1]) : 5000;
   const formatIndex = args.indexOf("--format");
