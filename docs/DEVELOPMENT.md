@@ -1,25 +1,33 @@
 # Development guide
 
-## Current state
-This is a documentation-first repository. There is no package manifest or runnable command yet.
+## Runtime
 
-## Planned conventions
-- TypeScript and Node.js are the proposed baseline.
-- Keep implementation under `src/`.
-- Keep product and engineering documentation under `docs/`.
-- Select dependencies after reviewing maintenance, license, security, and capability.
-- Add tests for new behavior and update existing tests for regressions.
+CertScope uses Node.js 22 or newer and native ESM modules. The first TLS inspector has no external runtime dependencies.
 
-## Commands
-No run, build, or test commands are available yet. Add verified package scripts with the first implementation and document their exact invocation here.
+## Validate
 
-## Workflow
-1. Read the product and architecture documents.
-2. Inspect existing code and current branch state.
-3. Preserve correct behavior and make focused changes.
-4. Validate network safety boundaries before expanding probe capabilities.
-5. Run focused checks and inspect the final diff.
-6. Keep documentation aligned with verified behavior.
+```bash
+npm test
+npm run check
+```
 
-## Definition of done
-Acceptance criteria are met, relevant checks pass, safety constraints are tested, and documented behavior matches the implementation.
+## Inspect one explicit target
+
+```bash
+node src/cli.mjs inspect example.com
+node src/cli.mjs inspect https://example.com --format md --out tls-report.md
+node src/cli.mjs inspect example.com --port 8443 --timeout 8000
+```
+
+## Network safety
+
+- Accept one explicitly supplied public DNS hostname, not a CIDR range or IP literal.
+- Reject local/reserved DNS suffixes.
+- Resolve the hostname and reject the entire target if any answer is private, loopback, link-local, documentation, multicast, or another blocked special-use range.
+- Connect directly to the checked IP address; preserve the hostname as TLS SNI and verify it against the leaf certificate.
+- Use bounded DNS and socket timeouts.
+- Do not follow redirects or perform HTTP requests.
+
+## What this MVP does not validate
+
+Certificate chain trust is not performed. DNSSEC, DNS posture, HTTP headers, redirect behavior, and subdomain discovery are not implemented. Reports are timestamped network observations, not a security certification.

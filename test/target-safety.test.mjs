@@ -6,14 +6,16 @@ import { isPublicAddress, assertAllPublicAddresses } from "../src/safety.mjs";
 test("normalizes explicit public DNS names", () => {
   assert.equal(validateDomain("EXAMPLE.COM."), "example.com");
   assert.deepEqual(parseTarget("https://example.com:8443/path"), { hostname: "example.com", port: 8443 });
+  assert.deepEqual(parseTarget("example.com", { port: 9443 }), { hostname: "example.com", port: 9443 });
 });
 
 test("rejects IP literals, credentials, local and malformed targets", () => {
-  for (const value of ["127.0.0.1", "localhost", "db.local", "host.internal", "host.test", "https://user:pass@example.com", "https://example.com:443"]) {
-    if (value.endsWith(":443")) continue;
+  for (const value of ["127.0.0.1", "localhost", "db.local", "host.internal", "host.test", "https://user:pass@example.com", "http://example.com"]) {
     assert.throws(() => validateDomain(value));
   }
   assert.throws(() => validateDomain("bad_domain.example.com"));
+  assert.throws(() => parseTarget("http://example.com"), /HTTPS/);
+  assert.throws(() => parseTarget("example.com", { port: 70000 }), /Port must be/);
 });
 
 test("blocks private, loopback, link-local, documentation and mapped addresses", () => {

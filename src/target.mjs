@@ -12,7 +12,7 @@ export function validateDomain(input) {
     try { url = new URL(value); } catch (error) {
       throw new CertScopeError("Target URL is invalid.", "INVALID_TARGET", { cause: error });
     }
-    if (!["https:", "http:"].includes(url.protocol)) throw new CertScopeError("Only HTTP(S) target URLs are accepted.", "UNSUPPORTED_PROTOCOL");
+    if (url.protocol !== "https:") throw new CertScopeError("TLS inspection requires an HTTPS URL or a bare domain name.", "UNSUPPORTED_PROTOCOL");
     if (url.username || url.password) throw new CertScopeError("Target URLs must not contain embedded credentials.", "URL_CREDENTIALS");
     value = url.hostname;
   }
@@ -28,13 +28,20 @@ export function validateDomain(input) {
   return hostname;
 }
 
-export function parseTarget(input) {
+export function parseTarget(input, { port: explicitPort } = {}) {
   let hostname = input;
-  let port = 443;
+  let port = explicitPort ?? 443;
   if (typeof input === "string" && input.includes("://")) {
-    const url = new URL(input);
+    let url;
+    try { url = new URL(input); } catch (error) {
+      throw new CertScopeError("Target URL is invalid.", "INVALID_TARGET", { cause: error });
+    }
+    if (url.protocol !== "https:") throw new CertScopeError("TLS inspection requires an HTTPS URL.", "UNSUPPORTED_PROTOCOL");
+    if (url.username || url.password) throw new CertScopeError("Target URLs must not contain embedded credentials.", "URL_CREDENTIALS");
     hostname = url.hostname;
-    port = url.port ? Number(url.port) : (url.protocol === "http:" ? 80 : 443);
+    if (url.port) port = Number(url.port);
   }
-  return { hostname: validateDomain(hostname), port };
+  const normalizedPort = Number(port);
+  if (!Number.isInteger(normalizedPort) || normalizedPort < 1 || normalizedPort > 65535) throw new CertScopeError("Port must be between 1 and 65535.", "INVALID_PORT");
+  return { hostname: validateDomain(hostname), port: normalizedPort };
 }
